@@ -1,5 +1,6 @@
 "use server";
 
+import { schoolDomains } from "@/lib/school";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -23,7 +24,7 @@ export async function postTrip(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const school = user.email?.split("@")[1] ?? "";
+  const school = schoolDomains(user.email)[0];
 
   const { error } = await supabase.from("trips").insert({
     user_id: user.id,

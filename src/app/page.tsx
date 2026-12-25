@@ -1,3 +1,4 @@
+import { schoolDomains } from "@/lib/school";
 import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -229,7 +230,8 @@ export default async function Home({
   }
 
   // Filter feed to the current user's school so students only see their own.
-  const userSchool = user.email?.split("@")[1] ?? "";
+  const schools = schoolDomains(user.email);
+  const userSchool = schools[0];
 
   // User ids in a block relationship with me (either direction) — their trips
   // are hidden from my feed and mine from theirs.
@@ -241,7 +243,7 @@ export default async function Home({
     .select(
       "id, airport, depart_window_start, depart_window_end, pickup_area, status, group_id, user_id, max_riders, profiles ( id, email, full_name, avatar_url, avatar_path )",
     )
-    .eq("school", userSchool)
+    .in("school", schools)
     .neq("status", "closed")
     .gte("depart_window_start", new Date().toISOString());
 

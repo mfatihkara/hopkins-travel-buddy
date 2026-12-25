@@ -1,3 +1,4 @@
+import { schoolDomains } from "@/lib/school";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -56,12 +57,12 @@ export default async function JoinTripPage({
   const { data: trip } = await supabase
     .from("trips")
     .select(
-      "id, airport, depart_window_start, depart_window_end, pickup_area, status, profiles ( email, full_name )",
+      "id, school, airport, depart_window_start, depart_window_end, pickup_area, status, profiles ( email, full_name )",
     )
     .eq("id", tripId)
     .maybeSingle();
 
-  if (!trip) notFound();
+  if (!trip || !schoolDomains(user.email).includes(trip.school)) notFound();
 
   const { date, range } = formatWindow(trip.depart_window_start, trip.depart_window_end);
   const profile = trip.profiles as unknown as { email: string; full_name: string | null } | null;

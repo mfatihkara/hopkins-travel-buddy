@@ -1,3 +1,4 @@
+import { schoolDomains } from "@/lib/school";
 import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
@@ -81,8 +82,7 @@ export default async function PublicProfilePage({
   if (!profile) notFound();
 
   // Only show profiles from the viewer's own school — matches the feed scope.
-  const userSchool = user.email?.split("@")[1] ?? "";
-  if (profile.school !== userSchool) notFound();
+  if (!schoolDomains(user.email).includes(profile.school)) notFound();
 
   await resolvePhotos(supabase, [profile]);
   const name = profile.full_name ?? profile.email?.split("@")[0] ?? "Student";
