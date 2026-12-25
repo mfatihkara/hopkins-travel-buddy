@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import {
   Plane,
-  MapPin,
+
   Plus,
   ArrowRight,
   Search,
@@ -85,22 +85,37 @@ function initials(name: string) {
 
 function TripCard({
   trip,
+  seats,
   rightSlot,
   badge,
   rating,
 }: {
   trip: TripRow;
+  seats?: number;
   rightSlot?: React.ReactNode;
   badge?: React.ReactNode;
   rating?: { avg: number; count: number };
 }) {
   return (
-    <Card className="py-0 shadow-sm">
-      <CardContent className="px-4 py-4">
-        <div className="flex items-center gap-3">
+    <article className="border-b border-slate-200 py-4 dark:border-slate-700">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-xs text-muted-foreground">{formatDate(trip.depart_window_start)}</p>
+          <p className="font-bold tracking-tight text-base sm:text-lg">{formatTimeRange(trip.depart_window_start, trip.depart_window_end)}</p>
+        </div>
+        <span className="font-mono text-3xl font-bold tracking-tight">{trip.airport}</span>
+      </div>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+        <span className="size-2 rounded-full bg-[#0072ce] shrink-0" />
+        <span className="break-words min-w-0">{trip.pickup_area}</span>
+        <span className="flex-1 border-t border-dashed border-current min-w-3" />
+        <Plane className="size-4 shrink-0" />
+        {({ BWI: "Baltimore", DCA: "Reagan", IAD: "Dulles" } as Record<string,string>)[trip.airport] ?? trip.airport}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
           {trip.profiles ? (
             <Link href={`/profile/${trip.user_id}`} className="shrink-0">
-              <Avatar size="lg">
+              <Avatar size="default">
                 {trip.profiles.avatar_url && (
                   <AvatarImage
                     src={trip.profiles.avatar_url}
@@ -113,72 +128,20 @@ function TripCard({
               </Avatar>
             </Link>
           ) : (
-            <Avatar size="lg" className="shrink-0">
+            <Avatar size="default" className="shrink-0">
               <AvatarFallback className="bg-primary/10 text-primary">
                 <Plane className="h-5 w-5" />
               </AvatarFallback>
             </Avatar>
           )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-black tracking-tight leading-none">
-                {trip.airport}
-              </span>
-              <span className="text-sm font-medium text-muted-foreground">
-                {formatDate(trip.depart_window_start)}
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">
-              {formatTimeRange(trip.depart_window_start, trip.depart_window_end)}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-xs text-muted-foreground">
-              <span className="flex items-center gap-0.5">
-                <MapPin className="h-3 w-3 shrink-0" />
-                <span className="truncate max-w-[110px]">{trip.pickup_area}</span>
-              </span>
-              {trip.profiles && (
-                <Link
-                  href={`/profile/${trip.user_id}`}
-                  className="hover:text-primary hover:underline"
-                >
-                  · @{displayName(trip.profiles)}
-                </Link>
-              )}
-              {rating && (
-                <span className="inline-flex items-center gap-0.5">
-                  · <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  {rating.avg.toFixed(1)}
-                </span>
-              )}
-            </div>
-            {badge && <div className="mt-2 flex flex-wrap gap-1">{badge}</div>}
-          </div>
-          {rightSlot && <div className="shrink-0 ml-1">{rightSlot}</div>}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+        {trip.profiles && <Link className="text-sm font-medium truncate max-w-36" href={`/profile/${trip.user_id}`}>{displayName(trip.profiles)}</Link>}
+        {rating && <span className="inline-flex items-center gap-1 text-xs"><Star className="size-3" />{rating.avg.toFixed(1)}</span>}
+        {seats != null && seats > 0 && <span className="text-xs text-muted-foreground">{seats} seat{seats === 1 ? "" : "s"} open</span>}
+        {badge}
+        <div className="ml-auto">{rightSlot}</div>
+      </div>
+    </article>
 
-function EmptyState({
-  icon: Icon,
-  children,
-  action,
-}: {
-  icon: typeof Plane;
-  children: React.ReactNode;
-  action?: React.ReactNode;
-}) {
-  return (
-    <Card className="py-0 border-dashed">
-      <CardContent className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <Icon className="h-6 w-6" />
-        </div>
-        <div className="text-sm text-muted-foreground">{children}</div>
-        {action}
-      </CardContent>
-    </Card>
   );
 }
 
@@ -480,53 +443,33 @@ export default async function Home({
   });
 
   return (
-    <main className="min-h-dvh">
-      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur md:hidden">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Plane className="h-4 w-4" />
-            </div>
-            <span className="font-bold tracking-tight">Travel Buddy</span>
+    <main className="min-h-dvh bg-[#fffefa] text-[#102747] dark:bg-[#142339] dark:text-[#e9f2ff] [--primary:#0072ce] [--primary-foreground:white]">
+      <header className="bg-[#112d51] text-[#fffaf0]">
+        <div className="mx-auto max-w-md px-5 pt-4">
+          <div className="flex items-center justify-between">
+            <strong className="flex gap-2 items-center text-xl tracking-tight"><Plane className="size-5 text-sky-300"/>Travel Buddy</strong>
+            <span className="text-xs">{userSchool === "jhu.edu" ? "Johns Hopkins" : userSchool}</span>
+            <ThemeSwitch />
           </div>
-          <ThemeSwitch />
+          <h1 className="font-serif text-[33px] tracking-tight font-bold mt-3">Departures</h1>
+          <svg className="w-full -mt-3" viewBox="0 0 370 92" aria-hidden="true">
+<circle cx="278" cy="53" r="37" fill="#0072ce"/>
+<path d="M98 53 Q164 68 230 22" stroke="#aec6df" strokeDasharray="4 5" fill="none"/>
+<path transform="translate(240 16) rotate(-30)" fill="#fff1d7" d="M-14 -2L-18 -8H-14L-9 -3H-3L-10 -17H-6L6 -3H16Q23 0 16 3H6L-6 17H-10L-3 3H-9L-14 8H-18Z"/>
+<path fill="#39618a" d="M0 92V72H28V64H55V84H124V70H145V76H181V60H193V76H210V68H232V84H308V62H328V73H370V92Z"/>
+<path fill="#eff0dc" d="M5 92V76H24V66L49 54L74 66V76H88V51H95V36L105 24L115 36V51H122V76H136V66L161 54L186 66V80H203V92Z"/>
+<path d="M105 26V15M98 42H113M98 48H113M32 73H70M142 73H181M95 61H118M95 72H118" stroke="#183959" strokeWidth="5" strokeDasharray="3 5"/>
+<path fill="#779695" d="M0 92Q7 65 20 85Q38 67 47 92H167Q181 69 194 84Q209 55 221 83Q237 70 253 92H310Q330 56 350 81Q365 66 370 92Z"/>
+<g transform="translate(244 61)"><path fill="#86c9ff" d="M0 18L9 10L21 9L32 0H58L71 11L86 14L90 25H0Z"/><path fill="#183959" d="M28 10L35 3H44V10ZM47 3H56L65 10H47Z"/><rect x="42" y="-6" width="13" height="5" rx="2" fill="#fff4d3"/><g fill="#091b32" stroke="#f7e9cd" strokeWidth="3"><circle cx="17" cy="25" r="6"/><circle cx="73" cy="25" r="6"/></g></g>
+</svg>
         </div>
       </header>
-
-      <div className="mx-auto max-w-md px-4 py-6 space-y-8">
-        <div className="space-y-0.5">
-          <h1 className="text-2xl font-black tracking-tight">Your rides</h1>
-          <p className="text-sm text-muted-foreground">
-            Find a classmate headed to the airport.
-          </p>
-        </div>
-
+      <div className="mx-auto max-w-md px-5 pb-6 flex flex-col gap-5">
         <FlashToast message={params.message} error={params.error} />
 
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
+        {myTrips.length > 0 && (
+          <section className="pt-4">
             <h2 className="text-sm font-semibold">Your trips</h2>
-            <Link
-              href="/trips/new"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "gap-1.5 text-primary h-7 px-2 text-xs font-semibold")}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              New trip
-            </Link>
-          </div>
-          {myTrips.length === 0 ? (
-            <EmptyState
-              icon={Plane}
-              action={
-                <Link href="/trips/new" className={buttonVariants({ size: "sm" })}>
-                  <Plus className="h-3.5 w-3.5" />
-                  Post a trip
-                </Link>
-              }
-            >
-              No trips yet — post one to find a buddy.
-            </EmptyState>
-          ) : (
             <div className="space-y-3">
               {myTrips.map((t) => (
                 <TripCard
@@ -540,7 +483,7 @@ export default async function Home({
                     ) : (
                       <Badge
                         variant="secondary"
-                        className="gap-1 bg-amber-100 text-amber-900 ring-amber-200 ring-1"
+                        className="gap-1 bg-sky-100 text-sky-900 ring-sky-200 ring-1"
                       >
                         <Search className="h-3 w-3" />
                         Looking
@@ -586,11 +529,12 @@ export default async function Home({
                 />
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold">Students going your way</h2>
+        <Link href="/trips/new" className="flex items-center justify-center rounded-xl bg-[#0072ce] text-white font-bold h-12 gap-2"><Plus className="size-5" />Post a trip</Link>
+        <section className="space-y-0">
+          <h2 className="sr-only">Students going your way</h2>
           <FeedFilters
             airport={activeAirport}
             date={activeDate}
@@ -598,13 +542,11 @@ export default async function Home({
             minDate={todayEt}
           />
           {otherTrips.length === 0 ? (
-            <EmptyState icon={filtersActive ? Search : Users}>
-              {filtersActive
-                ? "No trips match your filters. Try clearing them."
-                : "No other trips right now. Tell a friend!"}
-            </EmptyState>
+            <p role="status" className="py-4 text-sm text-muted-foreground">
+              {filtersActive ? "No trips match your filters." : "No other trips right now."}
+            </p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-0">
               {otherTrips.map((t) => {
                 const sharedGroup = !!t.group_id && myGroupIds.has(t.group_id);
                 const isFull =
@@ -615,6 +557,7 @@ export default async function Home({
                   <TripCard
                     key={t.id}
                     trip={t}
+                    seats={Math.max(0, t.max_riders - (t.group_id ? groupRiderCount.get(t.group_id) ?? 1 : 1))}
                     rating={ratingByUser.get(t.user_id)}
                     badge={
                       sharedGroup ? (
