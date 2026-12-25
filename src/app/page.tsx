@@ -10,10 +10,6 @@ import {
   Pencil,
   Flag,
   Star,
-  ShieldCheck,
-  Wallet,
-  MessageCircle,
-  Users,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { joinTrip } from "./trips/actions";
@@ -21,7 +17,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
 import FeedFilters from "./FeedFilters";
 import ShareTripButton from "@/components/ShareTripButton";
 import ThemeSwitch from "@/components/ThemeSwitch";
@@ -145,169 +140,67 @@ function TripCard({
   );
 }
 
-const STEPS = [
-  {
-    icon: Plane,
-    title: "Post your trip",
-    desc: "Tell us your airport, date, and the window you can leave.",
-  },
-  {
-    icon: Users,
-    title: "Get matched",
-    desc: "We pair you with classmates headed the same way.",
-  },
-  {
-    icon: Wallet,
-    title: "Coordinate & split",
-    desc: "Chat in-app, agree on a ride, and split the fare.",
-  },
-];
-
-const PERKS = [
-  {
-    icon: ShieldCheck,
-    title: "Verified students",
-    desc: "Everyone signs in with a .edu email.",
-    tone: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Wallet,
-    title: "Split the cost",
-    desc: "Share the fare instead of paying solo.",
-    tone: "bg-[#68ACE5]/20 text-[#2b6cb0]",
-  },
-  {
-    icon: MessageCircle,
-    title: "Built-in chat",
-    desc: "Sort out pickup right in the app.",
-    tone: "bg-amber-100 text-amber-700",
-  },
-  {
-    icon: Star,
-    title: "Rated buddies",
-    desc: "Ride with people others vouch for.",
-    tone: "bg-rose-100 text-rose-600",
-  },
-];
+function CampusSkyline() {
+  return (
+    <svg className="block w-full -mt-3" viewBox="0 0 370 92" aria-hidden="true">
+      <circle cx="278" cy="53" r="37" fill="#0072ce"/>
+      <path d="M98 53 Q164 68 230 22" stroke="#aec6df" strokeDasharray="4 5" fill="none"/>
+      <path transform="translate(240 16) rotate(-30)" fill="#fff1d7" d="M-14 -2L-18 -8H-14L-9 -3H-3L-10 -17H-6L6 -3H16Q23 0 16 3H6L-6 17H-10L-3 3H-9L-14 8H-18Z"/>
+      <path fill="#39618a" d="M0 92V72H28V64H55V84H124V70H145V76H181V60H193V76H210V68H232V84H308V62H328V73H370V92Z"/>
+      <path fill="#eff0dc" d="M5 92V76H24V66L49 54L74 66V76H88V51H95V36L105 24L115 36V51H122V76H136V66L161 54L186 66V80H203V92Z"/>
+      <path d="M105 26V15M98 42H113M98 48H113M32 73H70M142 73H181M95 61H118M95 72H118" stroke="#183959" strokeWidth="5" strokeDasharray="3 5"/>
+      <path fill="#779695" d="M0 92Q7 65 20 85Q38 67 47 92H167Q181 69 194 84Q209 55 221 83Q237 70 253 92H310Q330 56 350 81Q365 66 370 92Z"/>
+      <g transform="translate(244 61)"><path fill="#86c9ff" d="M0 18L9 10L21 9L32 0H58L71 11L86 14L90 25H0Z"/><path fill="#183959" d="M28 10L35 3H44V10ZM47 3H56L65 10H47Z"/><rect x="42" y="-6" width="13" height="5" rx="2" fill="#fff4d3"/><g fill="#091b32" stroke="#f7e9cd" strokeWidth="3"><circle cx="17" cy="25" r="6"/><circle cx="73" cy="25" r="6"/></g></g>
+      </svg>
+  );
+}
 
 function Landing() {
   return (
-    <main className="min-h-dvh pb-12">
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#001233] via-primary to-[#1d4a85] px-6 pb-16 pt-20 text-primary-foreground">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#68ACE5]/15 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-white/5 blur-3xl"
-        />
-        <div className="relative mx-auto max-w-md space-y-6 text-center animate-in fade-in slide-in-from-bottom-3 duration-500">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-white/15 ring-1 ring-white/20 backdrop-blur shadow-[0_0_30px_rgba(255,255,255,0.08)]">
-            <Plane className="h-10 w-10" />
+    <main className="min-h-dvh bg-[#fffefa] text-[#102747] dark:bg-[#142339] dark:text-[#e9f2ff] [--primary:#0072ce] [--primary-foreground:white]">
+      <header className="bg-[#112d51] text-[#fffaf0]">
+        <div className="mx-auto max-w-md px-5 pt-4">
+          <div className="flex items-center justify-between">
+            <strong className="flex gap-2 items-center text-xl tracking-tight">
+              <Plane className="size-5 text-sky-300" /> Travel Buddy
+            </strong>
+            <Link href="/login" className="py-3 text-sm font-semibold hover:underline">Sign in</Link>
           </div>
-          <div className="space-y-3">
-            <h1 className="text-5xl font-black tracking-tight leading-[1.05]">
-              Travel<br />Together.
-            </h1>
-            <p className="mx-auto max-w-xs text-base text-primary-foreground/80 leading-relaxed">
-              Skip the $60 solo Uber. Match with a verified classmate and split the fare.
-            </p>
-          </div>
-          <Link
-            href="/login"
-            className={cn(
-              buttonVariants({ size: "xl" }),
-              "w-full bg-white text-primary font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.25)] hover:bg-white/95",
-            )}
-          >
-            Get started with .edu
-          </Link>
-          <div className="flex items-center justify-center gap-6 text-xs text-primary-foreground/60">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary-foreground/70" />
-              .edu only
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Star className="h-3.5 w-3.5 text-primary-foreground/70" />
-              Rated riders
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Wallet className="h-3.5 w-3.5 text-primary-foreground/70" />
-              Free
-            </span>
-          </div>
+          <h1 className="mt-5 mb-3 font-serif text-[clamp(32px,9vw,42px)] leading-[1.06] font-bold tracking-tight">
+            Share a ride to<br />the airport.
+          </h1>
+          <CampusSkyline />
         </div>
-      </section>
-
-      <section className="mx-auto max-w-md space-y-5 px-6 py-10">
-        <h2 className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          How it works
-        </h2>
-        <ol className="space-y-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="flex items-start gap-4">
-              <div className="relative flex flex-col items-center">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {i + 1}
-                </span>
-                {i < STEPS.length - 1 && (
-                  <span className="mt-1 h-8 w-px bg-border" aria-hidden />
-                )}
-              </div>
-              <div className="pt-1">
-                <p className="flex items-center gap-1.5 font-semibold leading-tight">
-                  <s.icon className="h-4 w-4 text-primary" />
-                  {s.title}
-                </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">{s.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mx-auto max-w-md px-6">
-        <div className="grid grid-cols-2 gap-3">
-          {PERKS.map((p) => (
-            <Card key={p.title} className="py-0 shadow-sm">
-              <CardContent className="space-y-2.5 px-4 py-5">
-                <span
-                  className={
-                    "flex h-10 w-10 items-center justify-center rounded-xl " +
-                    p.tone
-                  }
-                >
-                  <p.icon className="h-5 w-5" />
-                </span>
-                <p className="text-sm font-semibold leading-tight">{p.title}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto mt-10 max-w-md space-y-4 px-6 text-center">
-        <Link
-          href="/login"
-          className={buttonVariants({ size: "xl", className: "w-full gap-2" })}
-        >
-          Get started
-          <ArrowRight className="h-5 w-5" />
-        </Link>
-        <p className="text-xs text-muted-foreground">
-          By continuing you agree to our{" "}
-          <Link href="/terms" className="underline underline-offset-2">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="underline underline-offset-2">
-            Privacy Policy
-          </Link>
-          .
+      </header>
+      <div className="mx-auto max-w-md px-5 py-6">
+        <p className="text-base leading-6">
+          Find students at your school heading to the same airport and split the fare.
         </p>
-      </section>
+        <Link href="/login?mode=signup" className="my-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0072ce] font-bold text-white hover:bg-[#005ea9]">
+          Get started with .edu <ArrowRight className="size-4" />
+        </Link>
+        <section aria-labelledby="steps">
+          <h2 id="steps" className="font-serif text-2xl font-bold tracking-tight">How it works</h2>
+          <ol className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">
+            {[
+              ["Find a ride", "Check pickup spots and departure times for your airport."],
+              ["Join or post", "Join a classmate’s trip or post your own pickup window."],
+              ["Meet up", "Use group chat to pick a meeting spot and agree on how to split the fare."],
+            ].map(([title, detail], index) => (
+              <li key={title} className="flex gap-4 py-4">
+                <span aria-hidden="true" className="font-mono text-sm pt-0.5 text-[#0072ce] dark:text-sky-300">0{index + 1}</span>
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm leading-5 text-muted-foreground">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <footer className="border-t pt-4 text-xs leading-5 text-muted-foreground">
+          By continuing you agree to our <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </footer>
+      </div>
     </main>
   );
 }
@@ -452,16 +345,7 @@ export default async function Home({
             <ThemeSwitch />
           </div>
           <h1 className="font-serif text-[33px] tracking-tight font-bold mt-3">Departures</h1>
-          <svg className="w-full -mt-3" viewBox="0 0 370 92" aria-hidden="true">
-<circle cx="278" cy="53" r="37" fill="#0072ce"/>
-<path d="M98 53 Q164 68 230 22" stroke="#aec6df" strokeDasharray="4 5" fill="none"/>
-<path transform="translate(240 16) rotate(-30)" fill="#fff1d7" d="M-14 -2L-18 -8H-14L-9 -3H-3L-10 -17H-6L6 -3H16Q23 0 16 3H6L-6 17H-10L-3 3H-9L-14 8H-18Z"/>
-<path fill="#39618a" d="M0 92V72H28V64H55V84H124V70H145V76H181V60H193V76H210V68H232V84H308V62H328V73H370V92Z"/>
-<path fill="#eff0dc" d="M5 92V76H24V66L49 54L74 66V76H88V51H95V36L105 24L115 36V51H122V76H136V66L161 54L186 66V80H203V92Z"/>
-<path d="M105 26V15M98 42H113M98 48H113M32 73H70M142 73H181M95 61H118M95 72H118" stroke="#183959" strokeWidth="5" strokeDasharray="3 5"/>
-<path fill="#779695" d="M0 92Q7 65 20 85Q38 67 47 92H167Q181 69 194 84Q209 55 221 83Q237 70 253 92H310Q330 56 350 81Q365 66 370 92Z"/>
-<g transform="translate(244 61)"><path fill="#86c9ff" d="M0 18L9 10L21 9L32 0H58L71 11L86 14L90 25H0Z"/><path fill="#183959" d="M28 10L35 3H44V10ZM47 3H56L65 10H47Z"/><rect x="42" y="-6" width="13" height="5" rx="2" fill="#fff4d3"/><g fill="#091b32" stroke="#f7e9cd" strokeWidth="3"><circle cx="17" cy="25" r="6"/><circle cx="73" cy="25" r="6"/></g></g>
-</svg>
+          <CampusSkyline />
         </div>
       </header>
       <div className="mx-auto max-w-md px-5 pb-6 flex flex-col gap-5">
