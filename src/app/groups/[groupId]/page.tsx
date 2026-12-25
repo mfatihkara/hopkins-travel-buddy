@@ -378,6 +378,19 @@ export default async function GroupPage({
 
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">
+            Chat
+          </h2>
+          <Chat
+            groupId={groupId}
+            currentUserId={user.id}
+            initialMessages={initialMessages}
+            members={members}
+            totalMessages={messageCount ?? 0}
+          />
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">
             Cost split
           </h2>
           <Card className="py-0">
@@ -473,22 +486,30 @@ export default async function GroupPage({
                 </span>
               </p>
 
-              <ol className="space-y-2.5 text-sm">
-                {[
-                  iAmOrganizer
-                    ? "Request the ride in Uber at your pickup time."
-                    : `${organizerName} requests the ride in Uber.`,
-                  "Once a driver is assigned, open the trip details → Split fare → add each rider.",
-                  "Everyone accepts the split in their Uber app — Uber charges each card.",
-                ].map((step, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                      {i + 1}
-                    </span>
-                    <span className="pt-0.5 text-muted-foreground">{step}</span>
-                  </li>
-                ))}
-              </ol>
+              <details>
+                <summary className="cursor-pointer py-2 text-sm font-semibold text-primary">
+                  How to split the fare
+                </summary>
+                <ol className="mt-2 space-y-2.5 text-sm">
+                  {[
+                    iAmOrganizer
+                      ? "Request the ride in Uber at your pickup time."
+                      : `${organizerName} requests the ride in Uber.`,
+                    "Once a driver is assigned, open the trip details → Split fare → add each rider.",
+                    "Everyone accepts the split in their Uber app — Uber charges each card.",
+                  ].map((step, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                        {i + 1}
+                      </span>
+                      <span className="pt-0.5 text-muted-foreground">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  Each rider needs an Uber account. Share phone numbers in the group chat so the organizer can add everyone.
+                </p>
+              </details>
 
               {uberDeepLink && (
                 <a
@@ -505,26 +526,10 @@ export default async function GroupPage({
                   Open Uber
                 </a>
               )}
-
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Riders need an Uber account to accept a split. Swap phone numbers in the chat below so the organizer can add you.
-              </p>
             </CardContent>
           </Card>
         </section>
 
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold">
-            Chat
-          </h2>
-          <Chat
-            groupId={groupId}
-            currentUserId={user.id}
-            initialMessages={initialMessages}
-            members={members}
-            totalMessages={messageCount ?? 0}
-          />
-        </section>
       </div>
     </main>
   );
