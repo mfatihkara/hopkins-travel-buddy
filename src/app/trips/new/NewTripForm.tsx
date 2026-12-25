@@ -232,7 +232,7 @@ export default function NewTripForm({
             <Label htmlFor="date" className="flex items-center gap-2">
               <SectionIcon
                 icon={Calendar}
-                tone="bg-[#68ACE5]/20 text-[#2b6cb0]"
+                tone="bg-[#68ACE5]/20 text-[#2b6cb0] dark:text-sky-200"
               />
               What day?
             </Label>

@@ -75,7 +75,7 @@ export default async function NotificationsPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Notifications</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Notifications</h1>
         </div>
       </header>
 

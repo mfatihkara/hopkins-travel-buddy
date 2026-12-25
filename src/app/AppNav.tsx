@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Bell, User, Plus, LogOut, Plane } from "lucide-react";
+import { Home, Bell, User, Plus, LogOut, Plane, Settings } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ type Item = {
 const ITEMS: Item[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/notifications", label: "Notifications", icon: Bell, badge: true },
+  { href: "/settings", label: "Settings", icon: Settings },
   { href: "/profile/edit", label: "Profile", icon: User },
 ];
 
@@ -131,11 +132,11 @@ export default function AppNav({
         </form>
       </aside>
 
-      {/* Mobile: bottom tab bar (Home · Notifications · + · Profile) */}
+      {/* Mobile: bottom tab bar (Home · Alerts · + · Settings · Profile) */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-stretch justify-around border-t bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1 backdrop-blur md:hidden">
         <TabLink item={ITEMS[0]} pathname={pathname} unread={unread} />
         <TabLink
-          item={ITEMS[1]}
+          item={{ ...ITEMS[1], label: "Alerts" }}
           pathname={pathname}
           unread={unread}
           onClick={clear}
@@ -144,12 +145,13 @@ export default function AppNav({
           href="/trips/new"
           className="flex flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1"
         >
-          <span className="flex h-9 w-20 items-center justify-center gap-1 rounded-full bg-primary text-primary-foreground shadow-sm">
+          <span className="flex h-9 w-14 items-center justify-center gap-1 rounded-full bg-primary text-primary-foreground shadow-sm">
             <Plus className="h-4 w-4" />
             <span className="text-[11px] font-bold">Post</span>
           </span>
         </Link>
         <TabLink item={ITEMS[2]} pathname={pathname} unread={unread} />
+        <TabLink item={ITEMS[3]} pathname={pathname} unread={unread} />
       </nav>
     </>
   );
@@ -174,7 +176,7 @@ function TabLink({
       href={item.href}
       onClick={onClick}
       className={cn(
-        "flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium transition-colors",
+        "flex flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[10px] font-medium transition-colors",
         active ? "text-primary" : "text-muted-foreground",
       )}
     >

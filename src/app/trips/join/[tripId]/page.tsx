@@ -77,7 +77,7 @@ export default async function JoinTripPage({
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Join this trip</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Join this trip</h1>
         </div>
       </header>
 

@@ -84,7 +84,7 @@ export default async function ReportUserPage({
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Report</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Report</h1>
         </div>
       </header>
 

@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FeedFilters from "./FeedFilters";
 import ShareTripButton from "@/components/ShareTripButton";
-import ThemeSwitch from "@/components/ThemeSwitch";
+
 import FlashToast from "@/components/FlashToast";
 import DeleteTripButton from "@/components/DeleteTripButton";
 
@@ -157,7 +157,7 @@ function CampusSkyline() {
 
 function Landing() {
   return (
-    <main className="min-h-dvh bg-[#fffefa] text-[#102747] dark:bg-[#142339] dark:text-[#e9f2ff] [--primary:#0072ce] [--primary-foreground:white]">
+    <main className="min-h-dvh bg-background text-foreground">
       <header className="bg-[#112d51] text-[#fffaf0]">
         <div className="mx-auto max-w-md px-5 pt-4">
           <div className="flex items-center justify-between">
@@ -336,16 +336,11 @@ export default async function Home({
   });
 
   return (
-    <main className="min-h-dvh bg-[#fffefa] text-[#102747] dark:bg-[#142339] dark:text-[#e9f2ff] [--primary:#0072ce] [--primary-foreground:white]">
-      <header className="bg-[#112d51] text-[#fffaf0]">
-        <div className="mx-auto max-w-md px-5 pt-4">
-          <div className="flex items-center justify-between">
-            <strong className="flex gap-2 items-center text-xl tracking-tight"><Plane className="size-5 text-sky-300"/>Travel Buddy</strong>
-            <span className="text-xs">{userSchool === "jhu.edu" ? "Johns Hopkins" : userSchool}</span>
-            <ThemeSwitch />
-          </div>
-          <h1 className="font-serif text-[33px] tracking-tight font-bold mt-3">Departures</h1>
-          <CampusSkyline />
+    <main className="min-h-dvh bg-background text-foreground">
+      <header className="border-b bg-background">
+        <div className="mx-auto max-w-md px-5 py-3 flex items-center justify-between gap-3">
+          <h1 className="font-serif text-3xl tracking-tight font-bold">Departures</h1>
+          <span className="text-sm text-muted-foreground truncate">{userSchool === "jhu.edu" ? "Johns Hopkins" : userSchool}</span>
         </div>
       </header>
       <div className="mx-auto max-w-md px-5 pb-6 flex flex-col gap-5">

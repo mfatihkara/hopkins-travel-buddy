@@ -87,7 +87,7 @@ export async function blockUser(formData: FormData) {
 
 export async function unblockUser(formData: FormData) {
   const blockedId = String(formData.get("blocked_id") ?? "");
-  const back = safeRedirect(String(formData.get("redirect_to") ?? "/profile/edit"));
+  const back = safeRedirect(String(formData.get("redirect_to") ?? "/settings"));
   if (!blockedId) redirect(back);
 
   const cookieStore = await cookies();

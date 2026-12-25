@@ -13,8 +13,25 @@ function back(error: string): never {
   redirect("/profile/edit?error=" + encodeURIComponent(error));
 }
 
+function settingsError(error: string): never {
+  redirect("/settings?error=" + encodeURIComponent(error));
+}
+
+export async function savePreferences(formData: FormData) {
+  const supabase = createClient(await cookies());
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("profiles").update({
+    notify_match: formData.get("notify_match") != null,
+    notify_message: formData.get("notify_message") != null,
+    notify_reminder: formData.get("notify_reminder") != null,
+  }).eq("id", user.id).select("id").single();
+  if (error) settingsError("Couldn’t save notifications. Please try again.");
+  redirect("/settings?message=Notifications%20saved.");
+}
+
 export async function deleteAccount(formData: FormData) {
-  if (formData.get("confirmation") !== "DELETE") back("Type DELETE to confirm.");
+  if (formData.get("confirmation") !== "DELETE") settingsError("Type DELETE to confirm.");
   const supabase = createClient(await cookies());
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -24,24 +41,24 @@ export async function deleteAccount(formData: FormData) {
   const bucket = supabase.storage.from("avatars");
   for (;;) {
     const { data, error } = await bucket.list(user.id, { limit: 100 });
-    if (error || !data) back("Couldn’t check your photos. Please try again.");
+    if (error || !data) settingsError("Couldn’t check your photos. Please try again.");
     if (!data.length) break;
     const paths = data.map(file => {
       if (!file.id || file.name.includes("/") || file.name === ".." || file.name === ".") {
-        back("Couldn’t safely clear your photo folder. Contact support.");
+        settingsError("Couldn’t safely clear your photo folder. Contact support.");
       }
       return user.id + "/" + file.name;
     });
     const result = await bucket.remove(paths);
     if (result.error || result.data?.length !== paths.length) {
-      back("Couldn’t remove all your photos. Please try again.");
+      settingsError("Couldn’t remove all your photos. Please try again.");
     }
   }
 
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     console.error("Account deletion failed", error.code);
-    back("Account deletion failed. Photos may already be removed. Please retry or contact support.");
+    settingsError("Account deletion failed. Photos may already be removed. Please retry or contact support.");
   }
   await supabase.auth.signOut({ scope: "local" });
   revalidatePath("/", "layout");
@@ -68,10 +85,6 @@ export async function updateProfile(formData: FormData) {
   const updates: Record<string, string | boolean | null> = {
     full_name: fullName,
     phone_number: phone || null,
-    // Unchecked checkboxes are absent from FormData, so absence means "off".
-    notify_match: formData.get("notify_match") != null,
-    notify_message: formData.get("notify_message") != null,
-    notify_reminder: formData.get("notify_reminder") != null,
   };
 
   const remove = formData.get("remove_avatar") === "on";

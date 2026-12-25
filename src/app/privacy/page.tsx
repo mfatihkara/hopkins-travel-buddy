@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Privacy Policy</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Privacy Policy</h1>
         </div>
       </header>
 
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
             <li>Delete a trip you posted, or leave a ride group.</li>
             <li>Block users so you&apos;re never matched with them again.</li>
             <li>
-              Permanently delete your account under Edit profile → Delete account.
+              Permanently delete your account under Settings → Delete account.
             </li>
           </ul>
         </Section>

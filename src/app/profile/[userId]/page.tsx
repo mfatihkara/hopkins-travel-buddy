@@ -122,7 +122,7 @@ export default async function PublicProfilePage({
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Profile</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Profile</h1>
         </div>
       </header>
 

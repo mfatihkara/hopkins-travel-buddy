@@ -20,7 +20,7 @@ export default function TermsPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-lg font-semibold">Terms of Service</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Terms of Service</h1>
         </div>
       </header>
 
