@@ -1,3 +1,4 @@
+import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -73,7 +74,7 @@ export default async function PublicProfilePage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, avatar_url, school, created_at")
+    .select("id, full_name, email, avatar_url, avatar_path, school, created_at")
     .eq("id", userId)
     .maybeSingle();
 
@@ -83,6 +84,7 @@ export default async function PublicProfilePage({
   const userSchool = user.email?.split("@")[1] ?? "";
   if (profile.school !== userSchool) notFound();
 
+  await resolvePhotos(supabase, [profile]);
   const name = profile.full_name ?? profile.email?.split("@")[0] ?? "Student";
   const since = memberSince(profile.created_at);
 

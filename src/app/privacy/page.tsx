@@ -100,8 +100,7 @@ export default function PrivacyPage() {
             <li>Delete a trip you posted, or leave a ride group.</li>
             <li>Block users so you&apos;re never matched with them again.</li>
             <li>
-              Request deletion of your account and associated data by emailing
-              us.
+              Permanently delete your account under Edit profile → Delete account.
             </li>
           </ul>
         </Section>

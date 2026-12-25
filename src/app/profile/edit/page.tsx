@@ -1,7 +1,9 @@
+import PhotoPicker from "./PhotoPicker";
+import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowLeft, User, Phone, Camera, ShieldOff, Bell, LogOut, Moon } from "lucide-react";
+import { ArrowLeft, User, Phone, ShieldOff, Bell, LogOut, Moon } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { updateProfile } from "./actions";
+import { deleteAccount, updateProfile } from "./actions";
 import { unblockUser } from "@/app/safety/actions";
 
 // Avatar uploads relay through this server before reaching Supabase Storage,
@@ -75,7 +77,7 @@ export default async function ProfileEditPage({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "full_name, phone_number, avatar_url, email, notify_match, notify_message, notify_reminder",
+      "id, full_name, phone_number, avatar_url, avatar_path, email, notify_match, notify_message, notify_reminder",
     )
     .eq("id", user.id)
     .single();
@@ -94,11 +96,12 @@ export default async function ProfileEditPage({
   if (blockedIds.length > 0) {
     const { data: bp } = await supabase
       .from("profiles")
-      .select("id, full_name, email, avatar_url")
+      .select("id, full_name, email, avatar_url, avatar_path")
       .in("id", blockedIds);
     blockedProfiles = (bp ?? []) as BlockedProfile[];
   }
 
+  await resolvePhotos(supabase, [profile, ...blockedProfiles]);
   return (
     <main className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
@@ -116,34 +119,12 @@ export default async function ProfileEditPage({
 
       <form
         action={updateProfile}
-        encType="multipart/form-data"
         className="mx-auto max-w-md px-4 py-6 space-y-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
       >
         <Card className="py-0">
           <CardContent className="px-4 py-5 space-y-5">
             <div className="flex flex-col items-center gap-2">
-              <Avatar size="lg">
-                {profile?.avatar_url && (
-                  <AvatarImage src={profile.avatar_url} alt={name} />
-                )}
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                  {initials(name)}
-                </AvatarFallback>
-              </Avatar>
-              <Label
-                htmlFor="avatar"
-                className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-primary"
-              >
-                <Camera className="h-4 w-4" />
-                Change photo
-              </Label>
-              <input
-                id="avatar"
-                type="file"
-                name="avatar"
-                accept="image/*"
-                className="sr-only"
-              />
+              <PhotoPicker name={name} url={profile?.avatar_url} hasPhoto={!!(profile?.avatar_url || profile?.avatar_path)} />
             </div>
 
             <div className="space-y-1.5">
@@ -312,6 +293,19 @@ export default async function ProfileEditPage({
             Sign out
           </Button>
         </form>
+
+        <details className="rounded-xl border p-4">
+          <summary className="cursor-pointer font-medium text-destructive">Delete account</summary>
+          <form action={deleteAccount} className="mt-3 space-y-3">
+            <p className="text-sm text-muted-foreground">
+              This permanently deletes your account, profile, photos, trips and messages.
+              You can’t undo this.
+            </p>
+            <Label htmlFor="confirmation">Type DELETE to confirm</Label>
+            <Input id="confirmation" name="confirmation" required pattern="DELETE" autoComplete="off" />
+            <Button type="submit" variant="destructive" className="w-full">Permanently delete account</Button>
+          </form>
+        </details>
 
         <nav className="flex items-center justify-center gap-4 pt-2 text-xs text-muted-foreground">
           <Link href="/privacy" className="underline underline-offset-2">

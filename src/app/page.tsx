@@ -1,3 +1,4 @@
+import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
@@ -67,7 +68,7 @@ type TripRow = {
   group_id: string | null;
   user_id: string;
   max_riders: number;
-  profiles: { email: string; full_name: string | null; avatar_url: string | null } | null;
+  profiles: { id: string; avatar_path: string | null; email: string; full_name: string | null; avatar_url: string | null } | null;
 };
 
 function displayName(profile: TripRow["profiles"]) {
@@ -382,7 +383,7 @@ export default async function Home({
   let query = supabase
     .from("trips")
     .select(
-      "id, airport, depart_window_start, depart_window_end, pickup_area, status, group_id, user_id, max_riders, profiles ( email, full_name, avatar_url )",
+      "id, airport, depart_window_start, depart_window_end, pickup_area, status, group_id, user_id, max_riders, profiles ( id, email, full_name, avatar_url, avatar_path )",
     )
     .eq("school", userSchool)
     .neq("status", "closed")
@@ -397,6 +398,7 @@ export default async function Home({
     .limit(100);
 
   const all = (data ?? []) as unknown as TripRow[];
+  await resolvePhotos(supabase, all.map(t => t.profiles));
   const myTrips = all.filter((t) => t.user_id === user.id);
   const myGroupIds = new Set(
     myTrips.map((t) => t.group_id).filter((g): g is string => !!g),

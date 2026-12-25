@@ -1,3 +1,4 @@
+import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -63,12 +64,13 @@ export default async function ReportUserPage({
 
   const { data: reported } = await supabase
     .from("profiles")
-    .select("id, full_name, email, avatar_url")
+    .select("id, full_name, email, avatar_url, avatar_path")
     .eq("id", userId)
     .maybeSingle();
 
   if (!reported) notFound();
 
+  await resolvePhotos(supabase, [reported]);
   const name = reported.full_name ?? reported.email?.split("@")[0] ?? "this person";
 
   return (

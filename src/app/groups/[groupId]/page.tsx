@@ -1,3 +1,4 @@
+import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -43,7 +44,7 @@ type Trip = {
   pickup_area: string;
   depart_window_start: string;
   depart_window_end: string;
-  profiles: { email: string; full_name: string | null; avatar_url: string | null } | null;
+  profiles: { id: string; avatar_path: string | null; email: string; full_name: string | null; avatar_url: string | null } | null;
 };
 
 type Message = {
@@ -81,7 +82,7 @@ export default async function GroupPage({
       supabase
         .from("trips")
         .select(
-          "id, user_id, pickup_area, depart_window_start, depart_window_end, profiles ( email, full_name, avatar_url )",
+          "id, user_id, pickup_area, depart_window_start, depart_window_end, profiles ( id, email, full_name, avatar_url, avatar_path )",
         )
         .eq("group_id", groupId)
         .order("depart_window_start", { ascending: true }),
@@ -107,6 +108,7 @@ export default async function GroupPage({
     redirect("/?error=" + encodeURIComponent("You're not in this group."));
   }
 
+  await resolvePhotos(supabase, trips.map(t => t.profiles));
   const seen = new Set<string>();
   const members = trips.flatMap((t) => {
     if (seen.has(t.user_id)) return [];
