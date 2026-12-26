@@ -5,6 +5,28 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 
+export async function sendMessage(groupId: string, message: string) {
+  const body = message.trim();
+  if (!body || body.length > 2000) return { error: "Enter a message up to 2,000 characters." };
+  const supabase = createClient(await cookies());
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again to send messages." };
+
+  // Use the rider's session so group membership policies apply.
+  const { data, error } = await supabase.from("messages")
+    .insert({ group_id: groupId, user_id: user.id, body })
+    .select("id, group_id, user_id, body, created_at")
+    .abortSignal(AbortSignal.timeout(12000))
+    .single();
+  if (error || !data) {
+    console.error("Chat insert failed", error?.code);
+    return { error: error?.code === "42501"
+      ? "Check that you’re still a member of this group."
+      : "Couldn’t confirm delivery. Check the chat before retrying." };
+  }
+  return { data };
+}
+
 export async function leaveGroup(formData: FormData) {
   const groupId = String(formData.get("group_id") ?? "");
   if (!groupId) redirect("/");

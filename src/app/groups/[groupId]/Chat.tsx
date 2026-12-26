@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
+import { sendMessage } from "./actions";
 import { createClient } from "@/utils/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -51,6 +52,7 @@ export default function Chat({
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -152,26 +154,29 @@ export default function Chat({
     const body = input.trim();
     if (!body || sending) return;
     setSending(true);
-    setInput("");
-
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from("messages")
-      .insert({ group_id: groupId, user_id: currentUserId, body })
-      .select()
-      .single();
-
-    setSending(false);
-    if (error) {
-      setInput(body);
-      toast.error("Failed to send message. Try again.");
-      return;
-    }
-    if (data) {
+    setSendError("");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const { data, error } = await Promise.race([
+        sendMessage(groupId, body),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("Delivery timeout")), 20000);
+        }),
+      ]);
+      if (!data) {
+        setSendError(error);
+        return;
+      }
+      setInput("");
       setMessages((prev) => {
         if (prev.some((m) => m.id === data.id)) return prev;
         return [...prev, data as Message];
       });
+    } catch {
+      setSendError("Couldn’t confirm delivery. Check the chat before retrying.");
+    } finally {
+      clearTimeout(timer);
+      setSending(false);
     }
   }
 
@@ -255,6 +260,7 @@ export default function Chat({
           </div>
         )}
       </div>
+      {sendError && <p role="alert" className="px-3 py-2 text-sm text-destructive">{sendError}</p>}
       <form
         onSubmit={send}
         className="flex items-center gap-2 border-t bg-background p-2"
@@ -262,7 +268,11 @@ export default function Chat({
         <input
           type="text"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          readOnly={sending}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setSendError("");
+          }}
           placeholder="Type a message…"
           maxLength={2000}
           className="flex-1 h-10 rounded-full bg-muted/50 px-4 text-sm outline-none focus:bg-muted ring-0"
@@ -271,10 +281,10 @@ export default function Chat({
           type="submit"
           size="icon-lg"
           disabled={sending || !input.trim()}
-          aria-label="Send"
+          aria-label={sending ? "Sending" : "Send"}
           className="rounded-full"
         >
-          <Send className="h-4 w-4" />
+          {sending ? "…" : <Send className="h-4 w-4" />}
         </Button>
       </form>
     </Card>
