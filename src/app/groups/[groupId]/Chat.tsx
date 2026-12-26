@@ -50,6 +50,7 @@ export default function Chat({
   totalMessages: number;
 }) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [syncFailed, setSyncFailed] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
@@ -87,6 +88,50 @@ export default function Chat({
       supabase.removeChannel(channel);
     };
   }, [groupId]);
+
+  // Catch up independently of the browser's realtime connection.
+  useEffect(() => {
+    const controller = new AbortController();
+    let since = initialMessages.at(-1)?.created_at;
+    let busy = false;
+    async function sync() {
+      if (busy || document.hidden || controller.signal.aborted) return;
+      busy = true;
+      try {
+        const query = since ? "?since=" + encodeURIComponent(since) : "";
+        const response = await fetch(`/groups/${groupId}/messages${query}`, {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+        });
+        if (!response.ok) throw new Error("Chat unavailable");
+        const rows: Message[] = await response.json();
+        if (controller.signal.aborted) return;
+        setSyncFailed(false);
+        if (!rows.length) return;
+        since = rows.at(-1)?.created_at;
+        setMessages(prev => {
+          const ids = new Set(prev.map(m => m.id));
+          const fresh = rows.filter(m => !ids.has(m.id));
+          if (!fresh.length) return prev;
+          return [...prev, ...fresh].sort((a, b) => a.created_at.localeCompare(b.created_at));
+        });
+      } catch {
+        if (!controller.signal.aborted) setSyncFailed(true);
+      } finally {
+        busy = false;
+      }
+    }
+    void sync();
+    const interval = setInterval(sync, 5000);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("online", sync);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("online", sync);
+    };
+  }, [groupId, initialMessages]);
 
   // Scroll to bottom only on new messages (not when loading older ones)
   const prevLengthRef = useRef(initialMessages.length);
@@ -260,6 +305,7 @@ export default function Chat({
           </div>
         )}
       </div>
+      {syncFailed && <p role="status" className="px-3 text-sm text-muted-foreground">Reconnecting to chat…</p>}
       {sendError && <p role="alert" className="px-3 py-2 text-sm text-destructive">{sendError}</p>}
       <form
         onSubmit={send}
