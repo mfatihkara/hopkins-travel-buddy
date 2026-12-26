@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const AIRPORTS = ["BWI", "IAD", "DCA"] as const;
 
@@ -67,26 +66,25 @@ export default function FeedFilters({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => apply("", date, areaInput.trim())}
-          className={chip(!airport)}
+      <div className="flex items-center justify-between gap-2 border-b py-1">
+        <select
+          aria-label="Airport"
+          value={airport}
+          onChange={(e) => apply(e.target.value, date, areaInput.trim())}
+          className="h-11 min-w-0 bg-background font-semibold text-sm"
         >
-          All airports
-        </button>
-        {AIRPORTS.map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => apply(airport === a ? "" : a, date, areaInput.trim())}
-            className={chip(airport === a)}
-          >
-            {a}
-          </button>
-        ))}
+          <option value="">All airports</option>
+          {AIRPORTS.map(a => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <input
+          type="date"
+          value={date}
+          min={minDate}
+          onChange={(e) => apply(airport, e.target.value, areaInput.trim())}
+          aria-label="Filter by departure date"
+          className="h-11 min-w-0 max-w-[52%] bg-transparent text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
       </div>
-      <div className="flex items-center gap-2">
         <div className="relative flex-1 min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -96,18 +94,9 @@ export default function FeedFilters({
             placeholder="Search pickup area…"
             aria-label="Filter by pickup area"
             maxLength={100}
-            className="h-9 w-full rounded-lg border border-input bg-transparent pl-8 pr-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-lg border border-input bg-transparent pl-8 pr-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
-        <input
-          type="date"
-          value={date}
-          min={minDate}
-          onChange={(e) => apply(airport, e.target.value, areaInput.trim())}
-          aria-label="Filter by departure date"
-          className="h-9 shrink-0 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        />
-      </div>
       {hasFilters && (
         <button
           type="button"
@@ -119,14 +108,5 @@ export default function FeedFilters({
         </button>
       )}
     </div>
-  );
-}
-
-function chip(active: boolean) {
-  return cn(
-    "h-8 rounded-full border px-3 text-sm font-medium transition-colors",
-    active
-      ? "border-primary bg-primary text-primary-foreground"
-      : "border-border bg-background text-muted-foreground hover:bg-muted",
   );
 }

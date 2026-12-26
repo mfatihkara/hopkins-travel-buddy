@@ -1,8 +1,11 @@
+import { resolvePhotos } from "@/utils/supabase/photos";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import RideTicket from "@/components/RideTicket";
 import { schoolDomains } from "@/lib/school";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowLeft, Plane, Calendar, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +60,7 @@ export default async function JoinTripPage({
   const { data: trip } = await supabase
     .from("trips")
     .select(
-      "id, school, airport, depart_window_start, depart_window_end, pickup_area, status, profiles ( email, full_name )",
+      "id, school, airport, depart_window_start, depart_window_end, pickup_area, status, profiles ( id, email, full_name, avatar_url, avatar_path )",
     )
     .eq("id", tripId)
     .maybeSingle();
@@ -65,7 +68,8 @@ export default async function JoinTripPage({
   if (!trip || !schoolDomains(user.email).includes(trip.school)) notFound();
 
   const { date, range } = formatWindow(trip.depart_window_start, trip.depart_window_end);
-  const profile = trip.profiles as unknown as { email: string; full_name: string | null } | null;
+  const profile = trip.profiles as unknown as { id: string; email: string; full_name: string | null; avatar_url: string | null; avatar_path: string | null } | null;
+  await resolvePhotos(supabase, [profile]);
 
   return (
     <main className="min-h-dvh">
@@ -78,54 +82,30 @@ export default async function JoinTripPage({
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="font-serif text-2xl font-bold tracking-tight">Join this trip</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight">Join trip</h1>
         </div>
       </header>
 
       <div className="mx-auto max-w-md px-4 py-6 space-y-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
-        <Card className="py-0">
-          <CardContent className="px-4 py-5 space-y-3">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Plane className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-semibold leading-tight">
-                  {trip.airport} · {date}
-                </p>
-                <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 shrink-0" />
-                  {range}
-                </p>
-                <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{trip.pickup_area}</span>
-                </p>
-                <p className="text-xs text-muted-foreground/70 mt-1">
-                  Posted by {displayName(profile)}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <p className="text-sm text-muted-foreground">
-          You haven&apos;t posted a matching trip yet. Tell us your pickup area
-          and we&apos;ll set up a ride request for you with the same airport
-          and time window, then add you to the group.
-        </p>
+        <RideTicket date={date} windowLabel={range} airport={trip.airport} pickup={trip.pickup_area}>
+          <Avatar>
+            {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt="" />}
+            <AvatarFallback>{displayName(profile).split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <span className="truncate">Posted by {displayName(profile)}</span>
+        </RideTicket>
 
         <form action={joinTripCreatingMine} className="space-y-4">
           <input type="hidden" name="trip_id" value={trip.id} />
           <Card className="py-0">
             <CardContent className="px-4 py-5 space-y-1.5">
-              <Label className="flex items-center gap-1.5">
+              <Label htmlFor="pickup_area" className="flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-muted-foreground" />
                 Your pickup area
               </Label>
               <Input
                 type="text"
-                name="pickup_area"
+                id="pickup_area" name="pickup_area"
                 required
                 maxLength={100}
                 placeholder="Charles Village, Bloomberg…"
@@ -141,9 +121,9 @@ export default async function JoinTripPage({
           )}
 
           <Button type="submit" size="xl" className="w-full gap-2">
-            <Calendar className="h-4 w-4" />
-            Confirm &amp; join
+            Confirm &amp; join <ArrowRight className="size-4" />
           </Button>
+          <p className="text-sm text-muted-foreground">Joining creates a trip with the same airport and time window. Agree on a pickup time in group chat.</p>
         </form>
       </div>
     </main>

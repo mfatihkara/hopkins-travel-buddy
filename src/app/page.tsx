@@ -8,6 +8,7 @@ import {
   Plus,
   ArrowRight,
   Search,
+  UserRound,
   Pencil,
   Flag,
   Star,
@@ -126,15 +127,15 @@ function TripCard({
           ) : (
             <Avatar size="default" className="shrink-0">
               <AvatarFallback className="bg-primary/10 text-primary">
-                <Plane className="h-5 w-5" />
+                <UserRound className="h-5 w-5" />
               </AvatarFallback>
             </Avatar>
           )}
         {trip.profiles && <Link className="text-sm font-medium truncate max-w-36" href={`/profile/${trip.user_id}`}>{displayName(trip.profiles)}</Link>}
         {rating && <span className="inline-flex items-center gap-1 text-xs"><Star className="size-3" />{rating.avg.toFixed(1)}</span>}
-        {seats != null && seats > 0 && <span className="text-xs text-muted-foreground">{seats} seat{seats === 1 ? "" : "s"} open</span>}
+        {seats != null && seats > 0 && <span className="ml-auto text-xs text-muted-foreground">{seats} seat{seats === 1 ? "" : "s"} open</span>}
         {badge}
-        <div className="ml-auto">{rightSlot}</div>
+        <div className={seats ? "" : "ml-auto"}>{rightSlot}</div>
       </div>
     </article>
 
@@ -355,7 +356,7 @@ export default async function Home({
               {myTrips.map((t) => (
                 <TripCard
                   key={t.id}
-                  trip={{ ...t, profiles: null }}
+                  trip={t}
                   badge={
                     t.group_id ? (
                       <Badge variant="default" className="gap-1">
@@ -413,7 +414,6 @@ export default async function Home({
           </section>
         )}
 
-        <Link href="/trips/new" className="flex items-center justify-center rounded-xl bg-[#0072ce] text-white font-bold h-12 gap-2"><Plus className="size-5" />Post a trip</Link>
         <section className="space-y-0">
           <h2 className="sr-only">Students going your way</h2>
           <FeedFilters
@@ -504,6 +504,7 @@ export default async function Home({
           )}
         </section>
 
+        <Link href="/trips/new" className="flex items-center justify-center rounded-xl bg-[#0072ce] text-white font-bold h-12 gap-2"><Plus className="size-5" />Post a trip</Link>
         {pastRides.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-sm font-semibold">Past rides</h2>
@@ -512,7 +513,7 @@ export default async function Home({
                 <Card key={t.id} className="py-0">
                   <CardContent className="flex items-center gap-3 px-4 py-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <Plane className="h-5 w-5" />
+                      <UserRound className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-tight">

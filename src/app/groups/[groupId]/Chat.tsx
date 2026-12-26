@@ -179,7 +179,7 @@ export default function Chat({
     <Card className="py-0 overflow-hidden">
       <div
         ref={scrollRef}
-        className="h-[28rem] overflow-y-auto bg-muted/30 px-3 py-4"
+        className="h-[clamp(13rem,36dvh,28rem)] overflow-y-auto bg-muted/30 px-3 py-4"
       >
         {/* Load earlier button */}
         {hasMore && (

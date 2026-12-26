@@ -2,7 +2,7 @@ import { resolvePhotos } from "@/utils/supabase/photos";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowLeft, CalendarPlus, Plane, MapPin, Clock, LogOut, Flag, Star, Wallet, Users, Car, Crown } from "lucide-react";
+import { ArrowLeft, CalendarPlus, MapPin, Clock, LogOut, Flag, Star, Wallet, Users, Car, Crown } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -98,7 +98,7 @@ export default async function GroupPage({
         .eq("group_id", groupId),
     ]);
 
-  if (!group) notFound();
+  if (!group || !tripsData?.length) notFound();
 
   const trips = (tripsData ?? []) as unknown as Trip[];
   const initialMessages = ((messagesData ?? []) as Message[]).reverse(); // newest-last for display
@@ -205,9 +205,6 @@ export default async function GroupPage({
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="flex flex-1 items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Plane className="h-4 w-4" />
-            </div>
             <div>
               <h1 className="text-base font-bold leading-tight">
                 <span className="font-black">{group.airport}</span> · Group
@@ -232,7 +229,7 @@ export default async function GroupPage({
         </div>
       </header>
 
-      <div className="mx-auto max-w-md px-4 py-6 space-y-6">
+      <div className="mx-auto max-w-md px-4 py-4 space-y-3">
         {message && (
           <div className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800 ring-1 ring-green-200">
             {message}
@@ -244,20 +241,30 @@ export default async function GroupPage({
           </div>
         )}
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 border-b pb-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-semibold">
+              {formatWindow((organizerTrip ?? trips[0]).depart_window_start, (organizerTrip ?? trips[0]).depart_window_end)}
+            </p>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="size-4 shrink-0" />
+              <span className="break-words">{pickupForLink}</span>
+            </p>
+          </div>
           <Link
             href={`/groups/${groupId}/calendar`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            aria-label="Add to calendar"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
-            Add to calendar
+            Calendar
           </Link>
         </div>
 
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold">
-            Members
-          </h2>
+        <details className="group">
+          <summary className="cursor-pointer py-2 font-semibold text-sm">
+            Members · {members.length}
+          </summary>
           <Card className="py-0">
             <CardContent className="px-0 py-0">
               <ul className="divide-y">
@@ -374,7 +381,7 @@ export default async function GroupPage({
               </ul>
             </CardContent>
           </Card>
-        </section>
+        </details>
 
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">
